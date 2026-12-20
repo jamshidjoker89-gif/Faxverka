@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b3b"><title>Fakhverk Brigadir</title>
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#18232d;--muted:#687783;--line:#dce4e9;--accent:#145b78;--good:#16784b;--warn:#a15b08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#142b3b;color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:4;box-shadow:0 2px 10px #0002}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:20px;margin:0}header small{color:#c5d7e0}
+select,input,button{font:inherit}button,select,input{border-radius:10px;border:1px solid var(--line);padding:11px;background:white;color:var(--ink);min-width:0}
+button{cursor:pointer;font-weight:650}.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.danger{color:#a22;border-color:#eccaca;background:#fff}
+nav{display:flex;overflow:auto;gap:7px;padding:10px;background:#e7edf1;position:sticky;top:72px;z-index:3}
+nav button{white-space:nowrap;padding:9px 12px;background:#fff}nav button.active{background:var(--accent);color:white;border-color:var(--accent)}
+main{max-width:900px;margin:auto;padding:14px}.tab{display:none}.tab.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin:0 0 13px;box-shadow:0 2px 7px #132c3a08}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:14px 0 8px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;color:var(--muted)}.field input,.field select{width:100%}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#f3f7f9;border-radius:12px;padding:12px}.stat b{display:block;font-size:20px;margin-top:4px}.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.pill{font-size:12px;background:#e9f2f5;color:#145b78;padding:4px 8px;border-radius:20px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.smallbtn{padding:6px 9px;font-size:12px}.hidden{display:none!important}.positive{color:var(--good);font-weight:700}.negative{color:#a22;font-weight:700}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}nav{justify-content:center}.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="top"><div><h1>Fakhverk Brigadir</h1><small id="subtitle">Ish, hisob-kitob va material nazorati</small></div><select id="lang" aria-label="Language"><option value="uz">O‘zbekcha</option><option value="ru">Русский</option></select></div></header>
+<nav id="nav">
+<button class="active" data-tab="home">Bosh sahifa</button><button data-tab="work">Ish kiritish</button><button data-tab="workers">Ishchilar</button><button data-tab="materials">Material</button><button data-tab="report">Hisobot</button><button data-tab="settings">Sozlamalar</button>
+</nav>
+<main>
+<section id="home" class="tab active">
+<div class="card"><h2 id="todayTitle">Bugungi holat</h2><div class="stats" id="stats"></div></div>
+<div class="card"><h2 id="activeTitle">Oxirgi ishlar</h2><div id="recent"></div></div>
+<div class="card"><h2 id="quickTitle">Tezkor eslatma</h2><p class="muted" id="quickText">Har bir ish yozuvi blok, qavat, bosqich, ishchi va pog.m. bilan saqlanadi. Ma’lumotlar ushbu telefonda saqlanadi.</p></div>
+</section>
+<section id="work" class="tab">
+<div class="card"><h2 id="addWorkTitle">Ish qo‘shish</h2>
+<div class="grid">
+<div class="field"><label id="dateL">Sana</label><input type="date" id="workDate"></div>
+<div class="field"><label id="blockL">Blok</label><select id="block"></select></div>
+<div class="field"><label id="floorL">Qavat / qism</label><select id="floor"></select></div>
+<div class="field"><label id="stageL">Ish bosqichi</label><select id="stage"></select></div>
+<div class="field"><label id="workerL">Ishchi</label><select id="worker"></select></div>
+<div class="field"><label id="metersL">Miqdor (pog.m.)</label><input id="meters" type="number" min="0" step="0.01" placeholder="Masalan: 204"></div>
+<div class="field wide"><label id="noteL">Izoh (ixtiyoriy)</label><input id="note" placeholder="Qo‘shimcha ma’lumot"></div>
+</div><div class="actions"><button class="primary" id="saveWork">Saqlash</button></div><p class="muted" id="workHint">Tarif bosqichga qarab avtomatik hisoblanadi.</p>
+</div><div class="card"><h2 id="workListTitle">Ishlar tarixi</h2><div id="workList"></div></div>
+</section>
+<section id="workers" class="tab">
+<div class="card"><h2 id="workerTitle">Ishchilar ro‘yxati</h2><div class="grid"><div class="field"><label id="newWorkerL">Yangi ishchi ismi</label><input id="newWorker" placeholder="Ism"></div><div class="field" style="justify-content:end"><button class="primary" id="addWorker">Ishchi qo‘shish</button></div></div><div id="workerList"></div></div>
+<div class="card"><h2 id="advanceTitle">Avans berish</h2><div class="grid"><div class="field"><label id="advanceWorkerL">Ishchi</label><select id="advanceWorker"></select></div><div class="field"><label id="advanceAmountL">Summa (so‘m)</label><input id="advanceAmount" type="number" min="0" placeholder="500000"></div><div class="field wide"><label id="advanceNoteL">Izoh</label><input id="advanceNote" placeholder="Avans / to‘lov"></div></div><div class="actions"><button class="primary" id="addAdvance">Avansni saqlash</button></div></div>
+</section>
+<section id="materials" class="tab">
+<div class="card"><h2 id="materialTitle">Material sarfi</h2><div class="grid"><div class="field"><label id="matDateL">Sana</label><input type="date" id="matDate"></div><div class="field"><label id="matBlockL">Blok</label><select id="matBlock"></select></div><div class="field"><label id="matFloorL">Qavat / qism</label><select id="matFloor"></select></div></div>
+<p class="muted" id="matHint">Uzun = 3,00 m; kalta = 2,68 m. Har bir komplektga 2,5 m armatura.</p>
+<div id="matInputs"></div><div class="card" style="background:#f6f9fa;margin-top:12px"><h3 id="matResultTitle">Hisoblangan sarf</h3><div id="matResult"></div></div><div class="actions"><button class="primary" id="saveMat">Material hisobini saqlash</button></div></div>
+<div class="card"><h2 id="matHistoryTitle">Material tarixi</h2><div id="matHistory"></div></div>
+</section>
+<section id="report" class="tab">
+<div class="card"><h2 id="reportTitle">Hisobot tayyorlash</h2><div class="grid"><div class="field"><label id="fromL">Dan</label><input type="date" id="fromDate"></div><div class="field"><label id="toL">Gacha</label><input type="date" id="toDate"></div><div class="field"><label id="filterBlockL">Blok filtri</label><select id="filterBlock"></select></div></div><div class="actions"><button class="primary" id="makeReport">JPG hisobot yaratish</button><button id="csvExport">CSV eksport</button></div><div id="reportPreview"></div><canvas id="reportCanvas" class="hidden"></canvas></div>
+</section>
+<section id="settings" class="tab">
+<div class="card"><h2 id="settingsTitle">Tariflar</h2><div class="grid" id="rates"></div><p class="muted" id="rateHint">Buyurtmachi tarifi 24 000 so‘m/pog.m. Brigadir ulushi 4 000 so‘m/pog.m.</p></div>
+<div class="card"><h2 id="dataTitle">Ma’lumotlar</h2><p class="muted" id="dataHint">Ma’lumotlar brauzer xotirasida saqlanadi. Telefon yoki brauzer ma’lumotlarini tozalashdan oldin zaxira nusxa oling.</p><div class="actions"><button id="backup">Zaxira nusxa yuklab olish</button><label class="smallbtn" style="border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer">Zaxirani tiklash<input id="restore" type="file" accept="application/json" class="hidden"></label><button class="danger" id="reset">Barcha ma’lumotni o‘chirish</button></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const blocks=['A1','B1','A2','A3','B2','A4'], floors=['Podval','1-qavat','2-qavat','3-qavat','4-qavat','5-qavat','Parapet'];
+const stages=[['laser','Lazerda o‘lchash',4500],['cut','Kesish',4500],['weld','Svarka / yasash',4500],['paint','Kraska / bo‘yash',1500],['install','Montaj / qotirish',5000]];
+const defaultWorkers=['Mahmud','Aybek','Jamshid','Shirazzadin','Muzaffar','Nurlibek'];
+const defaultState={workers:defaultWorkers,works:[],advances:[],materials:[],rates:{client:24000,foreman:4000,laser:4500,cut:4500,weld:4500,paint:1500,install:5000}};
+let state=load(), lang='uz', currentMat=null;
+function load(){try{return JSON.parse(localStorage.getItem('fakhverkData'))||structuredClone(defaultState)}catch(e){return structuredClone(defaultState)}}
+function save(){localStorage.setItem('fakhverkData',JSON.stringify(state));renderAll()}
+function fmt(n){return (Number(n)||0).toLocaleString('uz-UZ',{maximumFractionDigits:2})}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+const tr={
+uz:{nav:['Bosh sahifa','Ish kiritish','Ishchilar','Material','Hisobot','Sozlamalar'],today:'Bugungi holat',active:'Oxirgi ishlar',quick:'Tezkor eslatma',quickText:'Har bir ish yozuvi blok, qavat, bosqich, ishchi va pog.m. bilan saqlanadi. Ma’lumotlar ushbu telefonda saqlanadi.',addWork:'Ish qo‘shish',date:'Sana',block:'Blok',floor:'Qavat / qism',stage:'Ish bosqichi',worker:'Ishchi',meters:'Miqdor (pog.m.)',note:'Izoh (ixtiyoriy)',save:'Saqlash',hint:'Tarif bosqichga qarab avtomatik hisoblanadi.',history:'Ishlar tarixi',workers:'Ishchilar ro‘yxati',newWorker:'Yangi ishchi ismi',addWorker:'Ishchi qo‘shish',advance:'Avans berish',amount:'Summa (so‘m)',advanceNote:'Izoh',advanceSave:'Avansni saqlash',material:'Material sarfi',matHint:'Uzun = 3,00 m; kalta = 2,68 m. Har bir komplektga 2,5 m armatura.',matResult:'Hisoblangan sarf',matHistory:'Material tarixi',report:'Hisobot tayyorlash',from:'Dan',to:'Gacha',filter:'Blok filtri',jpg:'JPG hisobot yaratish',csv:'CSV eksport',rates:'Tariflar',data:'Ma’lumotlar',backup:'Zaxira nusxa yuklab olish',restore:'Zaxirani tiklash',reset:'Barcha ma’lumotni o‘chirish',client:'Buyurtmachi',foreman:'Brigadir',recentEmpty:'Hozircha ish yozuvlari yo‘q.',saved:'Saqlandi.',noMeters:'Miqdorni kiriting.',choose:'Tanlang',earned:'Ishlab topgan',paid:'Avans / to‘langan',due:'Qolgan to‘lov',income:'Brigada tushumi (montaj metriga)',workerCost:'Ishchilar haqi',foremanIncome:'Brigadir daromadi',materialSaved:'Material hisoboti saqlandi.',confirm:'Haqiqatan ham barcha ma’lumotni o‘chirasizmi?',restoreOk:'Zaxira tiklandi.'},
+ru:{nav:['Главная','Добавить работу','Рабочие','Материал','Отчёт','Настройки'],today:'Сводка за сегодня',active:'Последние работы',quick:'Важно',quickText:'Каждая запись сохраняется с блоком, этажом, этапом, работником и погонными метрами. Данные хранятся на этом телефоне.',addWork:'Добавить работу',date:'Дата',block:'Блок',floor:'Этаж / часть',stage:'Этап работы',worker:'Работник',meters:'Количество (пог.м.)',note:'Примечание (необязательно)',save:'Сохранить',hint:'Оплата рассчитывается автоматически по тарифу этапа.',history:'История работ',workers:'Список работников',newWorker:'Имя нового работника',addWorker:'Добавить работника',advance:'Выдать аванс',amount:'Сумма (сум)',advanceNote:'Примечание',advanceSave:'Сохранить аванс',material:'Расход материалов',matHint:'Длинный = 3,00 м; короткий = 2,68 м. Арматура 2,5 м на комплект.',matResult:'Расчётный расход',matHistory:'История материалов',report:'Формирование отчёта',from:'С',to:'По',filter:'Фильтр блока',jpg:'Создать JPG-отчёт',csv:'Экспорт CSV',rates:'Тарифы',data:'Данные',backup:'Скачать резервную копию',restore:'Восстановить копию',reset:'Удалить все данные',client:'Заказчик',foreman:'Бригадир',recentEmpty:'Записей пока нет.',saved:'Сохранено.',noMeters:'Введите количество.',choose:'Выберите',earned:'Заработано',paid:'Аванс / выплачено',due:'Остаток к выплате',income:'Выручка бригады (по метрам монтажа)',workerCost:'Оплата работников',foremanIncome:'Доход бригадира',materialSaved:'Расход материалов сохранён.',confirm:'Точно удалить все данные?',restoreOk:'Резервная копия восстановлена.'}
+};
+function T(k){return tr[lang][k]||k}
+function opts(el,arr,first=false){el.innerHTML=(first?`<option value="">${T('choose')}</option>`:'')+arr.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}
+function fillSelects(){
+['block','matBlock','filterBlock'].forEach(id=>opts($(id),blocks.map(x=>[x,x])));
+['floor','matFloor'].forEach(id=>opts($(id),floors.map(x=>[x,x])));
+opts($('stage'),stages.map(s=>[s[0],lang==='ru'?({'laser':'Разметка лазером','cut':'Резка металла','weld':'Сварка / изготовление','paint':'Покраска','install':'Монтаж / крепление'}[s[0]]):s[1]]));
+refreshWorkers();
+}
+function refreshWorkers(){['worker','advanceWorker'].forEach(id=>opts($(id),state.workers.map(x=>[x,x]),true))}
+function renderAll(){fillSelects();renderStats();renderRecent();renderWorkList();renderWorkers();renderMaterials();renderRates()}
+function sumWorks(fn){return state.works.filter(fn).reduce((a,w)=>a+w.meters*w.rate,0)}
+function renderStats(){let d=dateNow(),today=state.works.filter(w=>w.date===d),installed=today.filter(w=>w.stage==='install').reduce((a,w)=>a+w.meters,0),wage=today.reduce((a,w)=>a+w.meters*w.rate,0),fore=installed*state.rates.foreman;
+$('stats').innerHTML=[['Bugungi yozuv',today.length],['Bugungi ish haqi',fmt(wage)+' so‘m'],['Montaj',fmt(installed)+' m'],['Brigadir ulushi',fmt(fore)+' so‘m']].map(x=>`<div class="stat"><span class="muted">${x[0]}</span><b>${x[1]}</b></div>`).join('')}
+function renderRecent(){let a=[...state.works].slice(-6).reverse();$('recent').innerHTML=a.length?a.map(w=>`<div class="row"><div><b>${w.block} · ${w.floor}</b><div class="muted">${w.date} · ${stageName(w.stage)} · ${w.worker}</div></div><div style="text-align:right"><b>${fmt(w.meters)} m</b><div class="muted">${fmt(w.meters*w.rate)} so‘m</div></div></div>`).join(''):`<p class="muted">${T('recentEmpty')}</p>`}
+function stageName(id){let s=stages.find(x=>x[0]===id);return s?(lang==='ru'?({'laser':'Разметка лазером','cut':'Резка','weld':'Сварка','paint':'Покраска','install':'Монтаж'}[id]):s[1]):id}
+function renderWorkList(){let a=[...state.works].reverse();$('workList').innerHTML=a.length?`<table><tr><th>Sana / joy</th><th>Ishchi / bosqich</th><th>m</th><th>Haqi</th><th></th></tr>${a.map(w=>`<tr><td>${w.date}<br>${w.block} ${w.floor}</td><td>${w.worker}<br>${stageName(w.stage)}</td><td>${fmt(w.meters)}</td><td>${fmt(w.meters*w.rate)}</td><td><button class="smallbtn danger" onclick="delWork('${w.id}')">×</button></td></tr>`).join('')}</table>`:`<p class="muted">${T('recentEmpty')}</p>`}
+function delWork(id){if(confirm('Yozuv o‘chirilsinmi?')){state.works=state.works.filter(w=>w.id!==id);save()}}
+function workerTotals(name){let earned=state.works.filter(w=>w.worker===name).reduce((a,w)=>a+w.meters*w.rate,0),paid=state.advances.filter(a=>a.worker===name).reduce((a,x)=>a+x.amount,0);return{earned,paid,due:earned-paid}}
+function renderWorkers(){$('workerList').innerHTML=state.workers.map(n=>{let t=workerTotals(n);return `<div class="row"><div><b>${n}</b><div class="muted">${T('earned')}: ${fmt(t.earned)} · ${T('paid')}: ${fmt(t.paid)}</div></div><div class="${t.due<0?'negative':'positive'}">${fmt(t.due)}<div class="muted">${T('due')}</div></div></div>`}).join('')}
+function calcMaterial(){let data=[];['30','25','10'].forEach(k=>{let long=+$(`l${k}`).value||0,short=+$(`s${k}`).value||0,count=long+short,stLen=long*3+short*2.68,angle=count*2*(k==='30'?.28:k==='25'?.22:.08),strip=count*4*(k==='30'?.28:k==='25'?.22:.08),arm=count*2.5;data.push({type:k,long,short,count,stLen,angle,strip,arm})});let total=data.reduce((a,x)=>({count:a.count+x.count,stLen:a.stLen+x.stLen,angle:a.angle+x.angle,strip:a.strip+x.strip,arm:a.arm+x.arm}),{count:0,stLen:0,angle:0,strip:0,arm:0});return{data,total}}
+function renderMaterials(){let names=['30','25','10'];$('matInputs').innerHTML=names.map(k=>`<div class="card" style="margin:10px 0;background:#f9fbfc"><h3>${k} lik fakhverk</h3><div class="grid"><div class="field"><label>Uzun (3,00 m) — dona</label><input id="l${k}" type="number" min="0" value="0" oninput="updateMat()"></div><div class="field"><label>Kalta (2,68 m) — dona</label><input id="s${k}" type="number" min="0" value="0" oninput="updateMat()"></div></div></div>`).join('');updateMat();$('matHistory').innerHTML=[...state.materials].reverse().map(m=>`<div class="row"><div><b>${m.block} · ${m.floor}</b><div class="muted">${m.date}</div></div><div>${fmt(m.total.stLen)} m stoyka</div></div>`).join('')||'<p class="muted">Hali material yozuvi yo‘q.</p>'}
+function updateMat(){let {data,total}=calcMaterial();$('matResult').innerHTML=`${data.map(x=>`<div class="row"><span>${x.type} lik: ${x.count} komplekt · stoyka ${fmt(x.stLen)} m</span><b>${fmt(x.angle+x.strip+x.arm)} m</b></div>`).join('')}<div class="row"><b>Jami stoyka uzunligi</b><b>${fmt(total.stLen)} m</b></div><div class="row"><b>Ugolnik (krishka)</b><b>${fmt(total.angle)} m</b></div><div class="row"><b>Planka palasa</b><b>${fmt(total.strip)} m</b></div><div class="row"><b>Armatura</b><b>${fmt(total.arm)} m</b></div><div class="row"><b>Jami ugolnik + planka + armatura</b><b>${fmt(total.angle+total.strip+total.arm)} m</b></div>`}
+function renderRates(){$('rates').innerHTML=Object.entries(state.rates).map(([k,v])=>`<div class="field"><label>${({client:'Buyurtmachi (so‘m/m)',foreman:'Brigadir (so‘m/m)',laser:'Lazer (so‘m/m)',cut:'Kesish (so‘m/m)',weld:'Svarka (so‘m/m)',paint:'Kraska (so‘m/m)',install:'Montaj (so‘m/m)'})[k]}</label><input type="number" value="${v}" onchange="state.rates['${k}']=+this.value||0;save()"></div>`).join('')}
+function addWork(){let meters=+$('meters').value,stage=$('stage').value,worker=$('worker').value;if(!meters||meters<0||!stage||!worker){alert(T('noMeters'));return}let rate=state.rates[stage];state.works.push({id:crypto.randomUUID(),date:$('workDate').value,block:$('block').value,floor:$('floor').value,stage,worker,meters,rate,note:$('note').value});$('meters').value='';$('note').value='';save();alert(T('saved'))}
+function addAdvance(){let worker=$('advanceWorker').value,amount=+$('advanceAmount').value;if(!worker||!amount)return alert('Ishchi va summani kiriting');state.advances.push({id:crypto.randomUUID(),date:dateNow(),worker,amount,note:$('advanceNote').value});$('advanceAmount').value='';$('advanceNote').value='';save();alert(T('saved'))}
+function saveMaterial(){let {data,total}=calcMaterial();let rec={date:$('matDate').value,block:$('matBlock').value,floor:$('matFloor').value,data,total};state.materials.push(rec);save();alert(T('materialSaved'))}
+function reportRows(){let from=$('fromDate').value,to=$('toDate').value,b=$('filterBlock').value;return state.works.filter(w=>(!from||w.date>=from)&&(!to||w.date<=to)&&(!b||w.block===b))}
+function makeReport(){let rows=reportRows(),canvas=$('reportCanvas'),ctx=canvas.getContext('2d'),W=1200,H=Math.max(650,260+rows.length*48);canvas.width=W;canvas.height=H;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#142b3b';ctx.font='bold 34px Arial';ctx.fillText('FAKHVERK BRIGADIR — HISOBOT',45,58);ctx.font='20px Arial';ctx.fillStyle='#52616b';ctx.fillText(`${$('fromDate').value||'Barcha sana'} — ${$('toDate').value||'Bugun'}   Blok: ${$('filterBlock').value||'Barchasi'}`,45,98);
+let cols=[45,210,360,590,760,930,1080],heads=['Sana','Blok / qavat','Ishchi','Bosqich','Pog.m.','Tarif','Jami'];ctx.font='bold 18px Arial';ctx.fillStyle='#145b78';ctx.fillRect(35,125,1130,44);ctx.fillStyle='#fff';heads.forEach((h,i)=>ctx.fillText(h,cols[i],154));ctx.font='17px Arial';let y=200,totalM=0,totalPay=0;rows.forEach((w,i)=>{ctx.fillStyle=i%2?'#f2f6f8':'#fff';ctx.fillRect(35,y-28,1130,42);ctx.fillStyle='#18232d';let vals=[w.date,w.block+' '+w.floor,w.worker,stageName(w.stage),fmt(w.meters),fmt(w.rate),fmt(w.meters*w.rate)];vals.forEach((v,j)=>ctx.fillText(String(v),cols[j],y));totalM+=w.meters;totalPay+=w.meters*w.rate;y+=48});y+=25;ctx.font='bold 21px Arial';ctx.fillStyle='#142b3b';ctx.fillText(`Jami ish miqdori: ${fmt(totalM)} pog.m.`,45,y);ctx.fillText(`Ishchilar hisoblangan haqi: ${fmt(totalPay)} so‘m`,45,y+42);let blobUrl=canvas.toDataURL('image/jpeg',.94),a=document.createElement('a');a.href=blobUrl;a.download='fakhverk_hisobot.jpg';a.click();$('reportPreview').innerHTML=`<p class="positive">JPG hisobot yuklab olindi. Jami ${rows.length} ta ish yozuvi.</p>`}
+function csv(){let rows=reportRows(),lines=[['Sana','Blok','Qavat','Bosqich','Ishchi','Pog.m.','Tarif','Jami'],...rows.map(w=>[w.date,w.block,w.floor,stageName(w.stage),w.worker,w.meters,w.rate,w.meters*w.rate])];let blob=new Blob(['\ufeff'+lines.map(r=>r.join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fakhverk_hisobot.csv';a.click();URL.revokeObjectURL(a.href)}
+function setLang(v){lang=v;document.querySelectorAll('nav button').forEach((b,i)=>b.textContent=T('nav')[i]);let map={todayTitle:'today',activeTitle:'active',quickTitle:'quick',quickText:'quickText',addWorkTitle:'addWork',dateL:'date',blockL:'block',floorL:'floor',stageL:'stage',workerL:'worker',metersL:'meters',noteL:'note',saveWork:'save',workHint:'hint',workListTitle:'history',workerTitle:'workers',newWorkerL:'newWorker',addWorker:'addWorker',advanceTitle:'advance',advanceAmountL:'amount',advanceNoteL:'advanceNote',addAdvance:'advanceSave',materialTitle:'material',matHint:'matHint',matResultTitle:'matResult',matHistoryTitle:'matHistory',reportTitle:'report',fromL:'from',toL:'to',filterBlockL:'filter',makeReport:'jpg',csvExport:'csv',settingsTitle:'rates',dataTitle:'data',backup:'backup',reset:'reset',dataHint:'dataHint'};Object.entries(map).forEach(([id,k])=>$(id).textContent=T(k));$('matDateL').textContent=T('date');$('matBlockL').textContent=T('block');$('matFloorL').textContent=T('floor');renderAll()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+$('lang').onchange=e=>setLang(e.target.value);
+$('saveWork').onclick=addWork;$('addAdvance').onclick=addAdvance;$('saveMat').onclick=saveMaterial;$('makeReport').onclick=makeReport;$('csvExport').onclick=csv;
+$('addWorker').onclick=()=>{let n=$('newWorker').value.trim();if(n&&!state.workers.includes(n)){state.workers.push(n);$('newWorker').value='';save()}};
+$('backup').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fakhverk_zaxira.json';a.click();URL.revokeObjectURL(a.href)};
+$('restore').onchange=async e=>{try{state=JSON.parse(await e.target.files[0].text());save();alert(T('restoreOk'))}catch(err){alert('Faylni o‘qib bo‘lmadi')}};
+$('reset').onclick=()=>{if(confirm(T('confirm'))){state=structuredClone(defaultState);save()}};
+$('workDate').value=dateNow();$('matDate').value=dateNow();$('fromDate').value=dateNow().slice(0,8)+'01';$('toDate').value=dateNow();
+fillSelects();renderAll();setLang('uz');
+</script></body></html>

@@ -1,0 +1,1 @@
+Bu ZIP ichidagi fayllarni GitHub repository rootiga yuklang. Papka tuzilishini saqlang. .github papkasi yashirin bo‘lishi mumkin; ZIPni ochganda uni ham yuklashni unutmang. So‘ng Commit changes qiling. Actions bo‘limida Build Android APK ishga tushadi. Yashil build -> Artifacts -> Fakhverk-Brigadir-APK dan APK ZIPni oling, ochib app-debug.apk ni o‘rnating.
